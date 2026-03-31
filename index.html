@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corrigé détaillé — calcul d’adresse réseau et broadcast</title>
+  <link rel="stylesheet" href="corrige-reseau-binaire.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="kicker">Corrigé guidé</p>
+      <h1>Tâche : déterminer l’adresse réseau, l’adresse broadcast et distinguer le même sous-réseau d’un autre sous-réseau</h1>
+      <p class="lead">
+        Dans cette tâche, on part de l’adresse <strong>172.16.10.200</strong> avec le masque
+        <strong>255.255.240.0</strong>. L’objectif est de montrer, étape par étape, comment faire les
+        conversions en binaire, comment obtenir l’adresse réseau, comment déduire l’adresse broadcast,
+        puis comment reconnaître une adresse située dans le même sous-réseau ou dans un autre sous-réseau.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>Présentation</h2>
+      <p>
+        En adressage IP, une machine ne travaille pas uniquement avec son adresse complète. Une partie de
+        cette adresse sert à identifier le <strong>réseau</strong>, et une autre partie sert à identifier
+        l’<strong>hôte</strong>. Le masque permet justement de séparer ces deux parties.
+      </p>
+      <p>
+        Pour bien comprendre le raisonnement, on va travailler à la fois en <strong>décimal</strong> et en
+        <strong>binaire</strong>, car le calcul du réseau se fait bit par bit.
+      </p>
+    </section>
+
+    <section class="card objective-card">
+      <h2>Objectif</h2>
+      <ul class="goal-list">
+        <li>Convertir une adresse IP et un masque en binaire.</li>
+        <li>Utiliser l’opération logique AND pour trouver l’adresse réseau.</li>
+        <li>Déterminer l’adresse broadcast à partir de la partie hôte.</li>
+        <li>Choisir des adresses valides dans le même sous-réseau.</li>
+        <li>Reconnaître une adresse qui appartient à un autre sous-réseau.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Données de départ</h2>
+      <div class="info-grid">
+        <div class="info-box">
+          <span class="label">Adresse IP donnée</span>
+          <strong>172.16.10.200</strong>
+        </div>
+        <div class="info-box">
+          <span class="label">Masque</span>
+          <strong>255.255.240.0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Étape 1 : convertir l’adresse IP en binaire</h2>
+      <p>On convertit chaque octet séparément.</p>
+
+      <div class="conversion-table">
+        <div class="conversion-row head">
+          <div>Décimal</div>
+          <div>Binaire</div>
+        </div>
+        <div class="conversion-row">
+          <div>172</div>
+          <div><code>10101100</code></div>
+        </div>
+        <div class="conversion-row">
+          <div>16</div>
+          <div><code>00010000</code></div>
+        </div>
+        <div class="conversion-row">
+          <div>10</div>
+          <div><code>00001010</code></div>
+        </div>
+        <div class="conversion-row">
+          <div>200</div>
+          <div><code>11001000</code></div>
+        </div>
+      </div>
+
+      <div class="binary-panel">
+        <div class="binary-row">
+          <span class="row-label">IP décimale</span>
+          <code class="octets"><span>172</span><b>.</b><span>16</span><b>.</b><span>10</span><b>.</b><span>200</span></code>
+        </div>
+        <div class="binary-row">
+          <span class="row-label">IP binaire</span>
+          <code class="octets"><span>10101100</span><b>.</b><span>00010000</span><b>.</b><span>00001010</span><b>.</b><span>11001000</span></code>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Étape 2 : convertir le masque en binaire</h2>
+      <p>Là aussi, on convertit chaque octet séparément.</p>
+
+      <div class="conversion-table">
+        <div class="conversion-row head">
+          <div>Décimal</div>
+          <div>Binaire</div>
+        </div>
+        <div class="conversion-row">
+          <div>255</div>
+          <div><code>11111111</code></div>
+        </div>
+        <div class="conversion-row">
+          <div>255</div>
+          <div><code>11111111</code></div>
+        </div>
+        <div class="conversion-row">
+          <div>240</div>
+          <div><code>11110000</code></div>
+        </div>
+        <div class="conversion-row">
+          <div>0</div>
+          <div><code>00000000</code></div>
+        </div>
+      </div>
+
+      <div class="binary-panel">
+        <div class="binary-row">
+          <span class="row-label">Masque décimal</span>
+          <code class="octets"><span>255</span><b>.</b><span>255</span><b>.</b><span>240</span><b>.</b><span>0</span></code>
+        </div>
+        <div class="binary-row">
+          <span class="row-label">Masque binaire</span>
+          <code class="octets"><span>11111111</span><b>.</b><span>11111111</span><b>.</b><span>11110000</span><b>.</b><span>00000000</span></code>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Étape 3 : comprendre le masque</h2>
+      <p>
+        Le masque <strong>255.255.240.0</strong> correspond à <strong>/20</strong>, car il contient
+        <strong>20 bits à 1</strong>.
+      </p>
+      <div class="binary-panel slim">
+        <div class="binary-row">
+          <span class="row-label">Masque binaire</span>
+          <code class="octets"><span>11111111</span><b>.</b><span>11111111</span><b>.</b><span>11110000</span><b>.</b><span>00000000</span></code>
+        </div>
+      </div>
+      <ul class="explain-list">
+        <li>Les <strong>20 premiers bits</strong> représentent la partie réseau.</li>
+        <li>Les <strong>12 derniers bits</strong> représentent la partie hôte.</li>
+        <li>Dans le 3e octet, les <strong>4 premiers bits</strong> appartiennent au réseau.</li>
+        <li>Dans le 3e octet, les <strong>4 derniers bits</strong> appartiennent aux hôtes.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Étape 4 : calculer l’adresse réseau avec l’opération AND</h2>
+      <p>
+        Pour trouver l’adresse réseau, on fait un <strong>ET logique</strong> entre l’adresse IP et le masque.
+        Règle simple :
+      </p>
+      <ul class="explain-list">
+        <li><strong>1 AND 1 = 1</strong></li>
+        <li><strong>1 AND 0 = 0</strong></li>
+        <li><strong>0 AND 1 = 0</strong></li>
+        <li><strong>0 AND 0 = 0</strong></li>
+      </ul>
+
+      <div class="operation-block">
+        <div class="binary-row">
+          <span class="row-label">Adresse IP</span>
+          <code class="octets"><span>10101100</span><b>.</b><span>00010000</span><b>.</b><span>00001010</span><b>.</b><span>11001000</span></code>
+        </div>
+        <div class="binary-row">
+          <span class="row-label">Masque</span>
+          <code class="octets"><span>11111111</span><b>.</b><span>11111111</span><b>.</b><span>11110000</span><b>.</b><span>00000000</span></code>
+        </div>
+        <div class="binary-row result">
+          <span class="row-label">Résultat AND</span>
+          <code class="octets"><span>10101100</span><b>.</b><span>00010000</span><b>.</b><span>00000000</span><b>.</b><span>00000000</span></code>
+        </div>
+      </div>
+
+      <p>
+        En décimal, cela donne : <strong>172.16.0.0</strong>. C’est donc l’<strong>adresse réseau</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Étape 5 : trouver l’adresse broadcast</h2>
+      <p>
+        Pour obtenir l’adresse broadcast, on garde la partie réseau inchangée et on met tous les bits de la
+        partie hôte à <strong>1</strong>.
+      </p>
+
+      <div class="operation-block">
+        <div class="binary-row">
+          <span class="row-label">Adresse réseau</span>
+          <code class="octets"><span>10101100</span><b>.</b><span>00010000</span><b>.</b><span>00000000</span><b>.</b><span>00000000</span></code>
+        </div>
+        <div class="binary-row result">
+          <span class="row-label">Broadcast</span>
+          <code class="octets"><span>10101100</span><b>.</b><span>00010000</span><b>.</b><span>00001111</span><b>.</b><span>11111111</span></code>
+        </div>
+      </div>
+
+      <p>
+        En décimal, cela donne : <strong>172.16.15.255</strong>. C’est l’<strong>adresse broadcast</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Étape 6 : déduire la plage des adresses valides</h2>
+      <p>Dans ce sous-réseau, on a :</p>
+      <div class="summary-grid">
+        <div class="summary-box">
+          <span class="summary-label">Adresse réseau</span>
+          <strong>172.16.0.0</strong>
+        </div>
+        <div class="summary-box">
+          <span class="summary-label">Adresse broadcast</span>
+          <strong>172.16.15.255</strong>
+        </div>
+        <div class="summary-box wide">
+          <span class="summary-label">Plage d’hôtes utilisables</span>
+          <strong>172.16.0.1 à 172.16.15.254</strong>
+        </div>
+      </div>
+      <p>
+        Une passerelle logique peut donc être choisie dans cette plage. Par exemple : <strong>172.16.0.1</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Étape 7 : trouver une autre adresse dans le même sous-réseau</h2>
+      <p>
+        Une adresse appartient au <strong>même sous-réseau</strong> si elle garde la même partie réseau.
+        Ici, avec le masque <strong>/20</strong>, les sous-réseaux avancent par blocs de <strong>16</strong>
+        dans le 3e octet.
+      </p>
+
+      <div class="note-box">
+        <p><strong>Blocs possibles dans le 3e octet :</strong></p>
+        <p><code>0–15</code>, <code>16–31</code>, <code>32–47</code>, <code>48–63</code>, etc.</p>
+      </div>
+
+      <p>
+        L’adresse donnée a pour 3e octet <strong>10</strong>, donc elle appartient au bloc
+        <strong>0 à 15</strong>. Toute adresse dont le 3e octet reste entre <strong>0</strong> et
+        <strong>15</strong> sera dans le même sous-réseau.
+      </p>
+
+      <div class="example-grid">
+        <div class="example-box">
+          <span class="summary-label">Exemple 1</span>
+          <strong>172.16.10.201</strong>
+        </div>
+        <div class="example-box">
+          <span class="summary-label">Exemple 2</span>
+          <strong>172.16.10.202</strong>
+        </div>
+      </div>
+
+      <div class="binary-panel slim">
+        <div class="binary-row">
+          <span class="row-label">3e octet de 10</span>
+          <code class="octets"><span>00001010</span></code>
+        </div>
+        <div class="binary-row">
+          <span class="row-label">Masque du 3e octet</span>
+          <code class="octets"><span>11110000</span></code>
+        </div>
+        <div class="binary-row result">
+          <span class="row-label">Résultat AND</span>
+          <code class="octets"><span>00000000</span></code>
+        </div>
+      </div>
+
+      <p>
+        Le résultat est <strong>0</strong> pour la partie réseau du 3e octet. C’est bien le réseau
+        <strong>172.16.0.0/20</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Étape 8 : trouver une adresse dans un autre sous-réseau</h2>
+      <p>
+        Pour être dans un <strong>autre sous-réseau</strong>, il faut sortir du bloc <strong>0 à 15</strong>
+        dans le 3e octet. Le bloc suivant commence à <strong>16</strong>.
+      </p>
+
+      <div class="example-grid">
+        <div class="example-box alt">
+          <span class="summary-label">Autre réseau — exemple 1</span>
+          <strong>172.16.16.10</strong>
+        </div>
+        <div class="example-box alt">
+          <span class="summary-label">Autre réseau — exemple 2</span>
+          <strong>172.16.16.11</strong>
+        </div>
+      </div>
+
+      <div class="binary-panel slim">
+        <div class="binary-row">
+          <span class="row-label">3e octet de 16</span>
+          <code class="octets"><span>00010000</span></code>
+        </div>
+        <div class="binary-row">
+          <span class="row-label">Masque du 3e octet</span>
+          <code class="octets"><span>11110000</span></code>
+        </div>
+        <div class="binary-row result">
+          <span class="row-label">Résultat AND</span>
+          <code class="octets"><span>00010000</span></code>
+        </div>
+      </div>
+
+      <p>
+        Ici, le résultat est <strong>16</strong> pour la partie réseau du 3e octet. Cette adresse appartient donc au réseau
+        <strong>172.16.16.0/20</strong>, qui est un autre sous-réseau.
+      </p>
+    </section>
+
+
+    <section class="card image-card">
+      <h2>Exemples illustrés</h2>
+      <div class="image-grid">
+        <figure class="image-box">
+          <img src="img/img1.png" alt="Exemple illustré 1 du calcul de sous-réseau" />
+        </figure>
+        <figure class="image-box">
+          <img src="img/img2.png" alt="Exemple illustré 2 du calcul de sous-réseau" />
+        </figure>
+      </div>
+    </section>
+    <section class="card recap">
+      <h2>Résumé final</h2>
+      <div class="final-table">
+        <div class="final-row head">
+          <div>Élément</div>
+          <div>Valeur</div>
+        </div>
+        <div class="final-row">
+          <div>Adresse IP donnée</div>
+          <div>172.16.10.200</div>
+        </div>
+        <div class="final-row">
+          <div>Masque</div>
+          <div>255.255.240.0</div>
+        </div>
+        <div class="final-row">
+          <div>Adresse réseau</div>
+          <div>172.16.0.0</div>
+        </div>
+        <div class="final-row">
+          <div>Adresse broadcast</div>
+          <div>172.16.15.255</div>
+        </div>
+        <div class="final-row">
+          <div>Passerelle logique</div>
+          <div>172.16.0.1</div>
+        </div>
+        <div class="final-row">
+          <div>Exemples d’hôtes du même sous-réseau</div>
+          <div>172.16.10.201 et 172.16.10.202</div>
+        </div>
+        <div class="final-row">
+          <div>Exemples d’hôtes d’un autre sous-réseau</div>
+          <div>172.16.16.10 et 172.16.16.11</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
